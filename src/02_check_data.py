@@ -61,5 +61,18 @@ WHERE a.account_number IS NULL
 """).df()
 
 print(result)
+
+## 5. Checking Wrong Departments
+
+result= db.execute("""
+SELECT g.journal_id, g.department
+FROM raw_gl_lines As g
+LEFT JOIN raw_departments AS d
+ON g.department = d.department_id
+WHERE d.department_id IS NULL
+AND g.department IS NOT NULL
+""").df()
+
+print(result)
 db.close()
                     
