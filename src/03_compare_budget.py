@@ -1,7 +1,11 @@
 ## 1. Actuals per Month
-
+import pandas as pd
 import duckdb
+
 db = duckdb.connect("data/close.duckdb")
+accounts = pd.read_csv("data/chart_of_accounts.csv")
+acc = accounts[accounts["account_name"].str.contains("product sales", case=False)]
+print(acc[["account_number", "account_name"]])
 
 db.execute("""
 CREATE OR REPLACE TABLE actuals AS
@@ -25,6 +29,10 @@ print(result)
 
 
 ## 2. Budget Vs Actual
+
+acc = accounts[accounts["account_name"].str.contains("freight out|utilities", case=False)]
+print(acc[["account_number", "account_name"]])
+
 
 db.execute("""
 CREATE OR REPLACE TABLE variance AS
@@ -59,3 +67,5 @@ ORDER BY v.period, abs(v.difference) DESC
 """).df()
 
 print(result.to_string())
+
+db.close()
